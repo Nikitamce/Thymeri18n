@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "nikitamce.website-screenshot",
+  "name": "Website Screenshot",
+  "author": "Nikitamce",
+  "version": "1.0.0",
+  "type": "global",
+  "description": "Ссылка или снимок публичной страницы через Thum.io с подтверждением отправки адреса.",
+  "files": {
+    "config": "plugin.json",
+    "js": "plugin.js"
+  }
+}
