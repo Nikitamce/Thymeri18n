@@ -15,6 +15,7 @@
     ".gitattributes",
     ".gitignore",
     "README.md",
+    "CONTRIBUTING.md",
     "glossary.json",
     "locales/en/desktop.json",
     "locales/en/editor.json",
