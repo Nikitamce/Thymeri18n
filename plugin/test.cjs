@@ -9,5 +9,13 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(dom.window.document.querySelector('button').textContent,'Тема');assert.equal(dom.window.document.querySelector('[contenteditable]').textContent,'Settings')
  c.instance.onUnload();assert.equal(dom.window.document.querySelector('button').textContent,'Theme');assert.equal(dom.window.document.querySelector('select'),null)
  c.instance.onLoad();await tick();assert.equal(dom.window.document.querySelector('select').value,'ru');c.instance.onUnload();dom.window.close();console.log('Plugin lifecycle and language switching passed')
+ const other=new JSDOM('<aside class="settings-dialog-nav"><div class="settings-dialog-nav-search"></div><div class="settings-dialog-nav-scroll"><button>Theme</button><button>Search</button></div></aside>',{url:'https://example.test',runScripts:'outside-only'})
+ const ctx=other.getInternalVMContext();ctx.AppPlugin=class {}
+ const code=fs.readFileSync('plugin.js','utf8').replace(/^const thymerI18nData = (.*);$/m,(_,json)=>{const data=JSON.parse(json);data.names.fr='Français';data.catalogs.fr={editor:{Theme:'Thème'},desktop:{},extra:{'Interface language':'Langue'},templates:{editor:{},desktop:{}}};return 'const thymerI18nData = '+JSON.stringify(data)+';'})
+ vm.runInContext(code+';globalThis.instance=new Plugin()',ctx);ctx.instance.onLoad();await tick()
+ const pick=other.window.document.querySelector('select');pick.value='fr';pick.dispatchEvent(new other.window.Event('change',{bubbles:true}));await tick()
+ assert.equal(other.window.document.querySelector('button').textContent,'Thème');assert.equal(other.window.document.querySelectorAll('button')[1].textContent,'Search')
+ ctx.instance.onUnload();ctx.instance.onLoad();await tick();assert.equal(other.window.document.querySelector('select').value,'fr');ctx.instance.onUnload();other.window.close()
+ console.log('Additional locale, fallback and persistence passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
 

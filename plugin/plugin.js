@@ -199,8 +199,8 @@ class Plugin extends AppPlugin {
     this.i18nDisposed = false;
     this.i18nIpc = {
       async invoke(action, value) {
-        if (action.endsWith(':init')) return {locale: localStorage.getItem(key) === 'ru' ? 'ru' : 'en', data: thymerI18nData};
-        if (action.endsWith(':set') && (value === 'ru' || value === 'en')) { localStorage.setItem(key,value); self.i18nChanged?.({},value); return true; }
+        if (action.endsWith(':init')) { const saved = localStorage.getItem(key); return {locale: Object.hasOwn(thymerI18nData.names,saved) ? saved : thymerI18nData.defaultLocale, data: thymerI18nData}; }
+        if (action.endsWith(':set') && Object.hasOwn(thymerI18nData.names,value)) { localStorage.setItem(key,value); self.i18nChanged?.({},value); return true; }
         return false;
       },
       on(action, fn) { self.i18nChanged = fn; }
