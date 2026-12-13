@@ -8,7 +8,7 @@
 
 Traduções comunitárias da interface do espaço de trabalho Thymer. O inglês é o idioma padrão e é usado quando falta uma tradução. A escolha do idioma fica salva no dispositivo atual.
 
-**Idiomas incluídos atualmente:** inglês e russo. Os oito dicionários adicionais ainda não aparecem no seletor do plugin.
+**Disponibilidade:** inglês e russo têm dicionários completos. Cada um dos oito novos idiomas contém, por enquanto, 75 rótulos traduzidos; o restante aparece em inglês.
 
 ## Instalar por link
 

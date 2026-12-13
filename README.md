@@ -8,7 +8,7 @@
 
 Community translations for the Thymer workspace interface. English is the default language and the fallback for any missing translation. The plugin keeps the selected language on the current device.
 
-> English and Russian are currently included in the plugin. The eight additional dictionaries are not yet available in the language selector; their README pages are ready while translation is being prepared.
+> English and Russian have full dictionaries. Each of the eight new languages currently has 75 translated interface labels; the rest falls back to English. Coverage will grow through follow-up translations and community pull requests.
 
 ## Install from a link
 
@@ -54,4 +54,3 @@ node plugin/build.cjs
 node plugin/test-build.cjs
 cd plugin && node test.cjs
 ```
-

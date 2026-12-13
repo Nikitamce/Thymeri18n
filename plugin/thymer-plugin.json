@@ -1,0 +1,14 @@
+{
+  "manifestVersion": 1,
+  "id": "nikitamce.thymer-i18n",
+  "name": "Thymer i18n",
+  "author": "Nikitamce",
+  "version": "1.2.0",
+  "type": "global",
+  "description": "English by default, with Russian and community interface translations.",
+  "homepage": "https://github.com/Nikitamce/Thymeri18n/tree/plugin/plugin",
+  "files": {
+    "config": "plugin.json",
+    "js": "plugin.js?ver=1.2.0"
+  }
+}

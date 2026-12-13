@@ -8,7 +8,7 @@
 
 Traductions communautaires de l’interface de l’espace de travail Thymer. L’anglais est la langue par défaut et remplace toute traduction manquante. Le choix de langue est enregistré sur l’appareil utilisé.
 
-**Langues actuellement incluses :** anglais et russe. Les huit dictionnaires supplémentaires ne sont pas encore proposés dans le sélecteur du plugin.
+**Disponibilité :** les dictionnaires anglais et russe sont complets. Chacune des huit nouvelles langues contient pour l’instant 75 libellés traduits ; le reste s’affiche en anglais.
 
 ## Installation depuis un lien
 
