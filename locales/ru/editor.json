@@ -1375,7 +1375,6 @@
   "Plugin not found": "Плагин не найден",
   "The plugin for this action could not be loaded.": "Не удалось загрузить плагин для этого действия.",
   "[DEBUG] Editor DebugBar": "[DEBUG] Панель отладки редактора",
-  "Ln ${0}, Col ${1}": "Стр. ${0}, стлб. ${1}",
   "Done!": "Готово!",
   "Double Done!": "Два подряд!",
   "Triple Done!": "Три подряд!",

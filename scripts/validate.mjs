@@ -25,7 +25,12 @@ const tokens = (s) =>
       .match(
         /\$\{\d+\}|\n|<\/?[a-zA-Z]+(?:\s[^<>]*)?>|&(?:lt|gt|#\d+|nbsp);|(?:Ctrl|Shift|Alt|Cmd|Meta)\+[\w+]+|\b(?:Shift|Enter|Escape|Backspace|Tab|F\d{1,2})\b/g,
       ) || []
-  ).sort()
+      ).filter((token) =>
+        token !== 'Tab' ||
+        s.trim() === 'Tab' ||
+        /\b(?:press|pressing|key)\s+Tab\b/i.test(s) ||
+        /(?:Ctrl|Shift|Alt|Cmd|Meta)\+Tab/.test(s),
+      ).sort()
 export function check(r, v) {
   assert(
     typeof v === 'string' && v.trim() && !v.includes('\uFFFD'),
@@ -92,14 +97,15 @@ export function validate() {
     const dir = 'locales/' + locale + '/'
     const rules = read(dir + 'rules.json')
     assert(rules && typeof rules === 'object', 'Invalid rules for ' + locale)
+    const extraKeys = new Set(Object.keys(localeConfig[locale] || {}))
     for (const area of ['desktop', 'editor']) {
       const translations = read(dir + area + '.json')
       const list = rows.filter((r) => r.area === area)
       for (const [key, value] of Object.entries(translations)) {
         const row = list.find((r) => r.key === key)
-        assert(row, `Unknown ${locale}/${area} key: ${key}`)
-        check(row, value)
-        if (locale === 'ru')
+        assert(row || extraKeys.has(key), `Unknown ${locale}/${area} key: ${key}`)
+        check(row || { id: 'extra:' + key, key }, value)
+        if (locale === 'ru' && row)
           assert.equal(value === key, !!row.invariant, 'Invariant: ' + row.id)
       }
       for (const [key, variants] of Object.entries(rules.contexts?.[area] || {})) {

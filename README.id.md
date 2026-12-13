@@ -8,7 +8,7 @@
 
 Terjemahan komunitas untuk antarmuka ruang kerja Thymer. Bahasa Inggris adalah bahasa default dan digunakan jika terjemahan belum tersedia. Pilihan bahasa disimpan di perangkat yang digunakan.
 
-**Bahasa yang tersedia saat ini:** Inggris dan Rusia. Delapan kamus tambahan belum muncul di pemilih bahasa plugin.
+**Ketersediaan:** kamus Inggris dan Rusia lengkap. Masing-masing dari delapan bahasa baru saat ini memiliki 75 label terjemahan; teks lainnya ditampilkan dalam bahasa Inggris.
 
 ## Instal dari URL
 

@@ -8,7 +8,7 @@
 
 Traducciones comunitarias de la interfaz del espacio de trabajo de Thymer. El inglés es el idioma predeterminado y se usa como alternativa cuando falta una traducción. El idioma elegido se guarda en el dispositivo actual.
 
-**Idiomas incluidos actualmente:** inglés y ruso. Los ocho diccionarios adicionales todavía no aparecen en el selector del plugin.
+**Disponibilidad:** inglés y ruso tienen diccionarios completos. Cada uno de los ocho idiomas nuevos incluye por ahora 75 etiquetas traducidas; el resto aparece en inglés.
 
 ## Instalar desde un enlace
 
