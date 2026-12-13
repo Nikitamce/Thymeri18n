@@ -3,12 +3,12 @@
   "id": "nikitamce.thymer-i18n",
   "name": "Thymer i18n",
   "author": "Nikitamce",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "type": "global",
   "description": "English and Russian translations for the Thymer interface.",
   "homepage": "https://github.com/Nikitamce/Thymeri18n/tree/plugin/plugin",
   "files": {
     "config": "plugin.json",
-    "js": "plugin.js?ver=1.1.0"
+    "js": "plugin.js?ver=1.1.2"
   }
 }

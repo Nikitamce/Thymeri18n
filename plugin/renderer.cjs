@@ -20,6 +20,7 @@ module.exports = async function attach(ipc,createLookup,window) {
   const surfaces=[
     '.datepicker-calendar','.autocomplete--option-right','.autocomplete--divider','.autocomplete-divider-heading--slash-tip',
     '.settings-dialog-layout','.settings-dialog-header','.settings-dialog-heading','.modal-dialog',
+    '.id--export-dialog','.id--export-options','.id--upload','.mirror-settings-root','.mirror-settings-row','.settings-detail','.settings-dialog-nav',
     '.modal-p','.modal-bottom-bar','.modal-fullscreen-content','.modal-fullscreen-buttons',
     '.dialog-content','.dialog-buttons','.dialog-header','.dialog-body','.dialog-bottom-bar',
     '.autocomplete--option-label','.autocomplete--description','.autocomplete-divider-heading',
