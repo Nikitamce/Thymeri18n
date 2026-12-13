@@ -1,0 +1,36 @@
+{
+  "desktop": "1.0.20",
+  "sources": {
+    "accounts.html": "5a7ae691fa86393b046e56532dc2cd63205550f5f83f5196704dc4015b2806b6",
+    "main.js": "ac2ec0cb7995bd0cf36303417a497c75f6a3a09914d29185af6595b1d95a4ee2",
+    "error.html": "6a92274c77cf22b9200910750b724095c05c14a954dfc583f106a3b3cc3ae970",
+    "app-3JCVOMCK.js": "01a7e7d2153b000ef041247764dacac2aac3da3f1fa67a098a5f39780ff274bb",
+    "findbar.html": "ad0ba7e1355f1b431f74f05d317dddc2e33e39dc6646e98b998bd10fbc8dbcec",
+    "loading.html": "03345f7dba667b9aa990ebe5585345daebd985eda1915894f8d82d560781060d",
+    "preload.js": "c2a196d98e2d5c7c09a9a2ef79542aea965ecfe3c9828c504340ff6322647f2f"
+  },
+  "defaultLocale": "en",
+  "registrySha256": "0cc702d7eee855e215e7baa2b085937aeb2c554fcc0cfbe79998e2c226f49c90",
+  "files": [
+    ".gitattributes",
+    ".gitignore",
+    "README.md",
+    "glossary.json",
+    "locales/en/desktop.json",
+    "locales/en/editor.json",
+    "locales/ru/desktop.json",
+    "locales/ru/editor.json",
+    "locales/ru/rules.json",
+    "manifest.json",
+    "package-lock.json",
+    "package.json",
+    "registry/excluded.json",
+    "registry/strings.json",
+    "scripts/coverage.mjs",
+    "scripts/extract.mjs",
+    "scripts/merge.mjs",
+    "scripts/test.mjs",
+    "scripts/translate.mjs",
+    "scripts/validate.mjs"
+  ]
+}

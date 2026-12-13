@@ -1,0 +1,13 @@
+{
+  "name": "thymeri18n",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/validate.mjs && node --test scripts/test.mjs",
+    "coverage": "node scripts/coverage.mjs",
+    "extract": "node scripts/extract.mjs"
+  },
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5"
+  }
+}
