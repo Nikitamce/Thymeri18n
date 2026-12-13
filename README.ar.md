@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 ترجمات مجتمعية لواجهة مساحة عمل Thymer. الإنجليزية هي اللغة الافتراضية وتُستخدم عند غياب الترجمة. يُحفَظ اختيار اللغة على الجهاز الحالي.
 
-**التوفر:** قاموسا الإنجليزية والروسية مكتملان. تحتوي كل لغة من اللغات الثماني الجديدة حاليًا على 75 تسمية مترجمة؛ وتظهر بقية النصوص بالإنجليزية.
+**التوفر:** قاموسا الإنجليزية والروسية مكتملان. تحتوي كل لغة من اللغات الإضافية الإحدى عشرة حاليًا على 75 تسمية مترجمة؛ وتظهر بقية النصوص بالإنجليزية.
 
 ## التثبيت من رابط
 

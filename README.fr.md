@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Traductions communautaires de l’interface de l’espace de travail Thymer. L’anglais est la langue par défaut et remplace toute traduction manquante. Le choix de langue est enregistré sur l’appareil utilisé.
 
-**Disponibilité :** les dictionnaires anglais et russe sont complets. Chacune des huit nouvelles langues contient pour l’instant 75 libellés traduits ; le reste s’affiche en anglais.
+**Disponibilité :** les dictionnaires anglais et russe sont complets. Chacune des onze langues supplémentaires contient pour l’instant 75 libellés traduits ; le reste s’affiche en anglais.
 
 ## Installation depuis un lien
 

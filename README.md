@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Community translations for the Thymer workspace interface. English is the default language and the fallback for any missing translation. The plugin keeps the selected language on the current device.
 
-> English and Russian have full dictionaries. Each of the eight new languages currently has 75 translated interface labels; the rest falls back to English. Coverage will grow through follow-up translations and community pull requests.
+> English and Russian have full dictionaries. Each of the eleven additional languages currently has 75 translated interface labels; the rest falls back to English. Coverage will grow through follow-up translations and community pull requests.
 
 ## Install from a link
 

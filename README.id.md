@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Terjemahan komunitas untuk antarmuka ruang kerja Thymer. Bahasa Inggris adalah bahasa default dan digunakan jika terjemahan belum tersedia. Pilihan bahasa disimpan di perangkat yang digunakan.
 
-**Ketersediaan:** kamus Inggris dan Rusia lengkap. Masing-masing dari delapan bahasa baru saat ini memiliki 75 label terjemahan; teks lainnya ditampilkan dalam bahasa Inggris.
+**Ketersediaan:** kamus Inggris dan Rusia lengkap. Masing-masing dari sebelas bahasa tambahan saat ini memiliki 75 label terjemahan; teks lainnya ditampilkan dalam bahasa Inggris.
 
 ## Instal dari URL
 

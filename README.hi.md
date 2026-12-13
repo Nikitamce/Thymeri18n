@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Thymer वर्कस्पेस इंटरफ़ेस के समुदाय द्वारा बनाए गए अनुवाद। अंग्रेज़ी डिफ़ॉल्ट भाषा है और अनुपलब्ध अनुवादों के लिए दिखाई जाती है। चुनी हुई भाषा मौजूदा डिवाइस पर सेव रहती है।
 
-**उपलब्धता:** अंग्रेज़ी और रूसी के शब्दकोश पूरे हैं। आठ नई भाषाओं में अभी प्रत्येक के 75 इंटरफ़ेस अनुवाद हैं; बाकी पाठ अंग्रेज़ी में दिखेगा।
+**उपलब्धता:** अंग्रेज़ी और रूसी के शब्दकोश पूरे हैं। ग्यारह अतिरिक्त भाषाओं में अभी प्रत्येक के 75 इंटरफ़ेस अनुवाद हैं; बाकी पाठ अंग्रेज़ी में दिखेगा।
 
 ## लिंक से इंस्टॉल करें
 
