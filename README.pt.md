@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Traduções comunitárias da interface do espaço de trabalho Thymer. O inglês é o idioma padrão e é usado quando falta uma tradução. A escolha do idioma fica salva no dispositivo atual.
 
-**Disponibilidade:** inglês e russo têm dicionários completos. Cada um dos oito novos idiomas contém, por enquanto, 75 rótulos traduzidos; o restante aparece em inglês.
+**Disponibilidade:** inglês e russo têm dicionários completos. Cada um dos onze idiomas adicionais contém, por enquanto, 75 rótulos traduzidos; o restante aparece em inglês.
 
 ## Instalar por link
 

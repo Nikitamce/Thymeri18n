@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 由社区维护的 Thymer 工作区界面翻译。英语是默认语言；缺少翻译的内容会显示英语。语言选择保存在当前设备上。
 
-**可用情况：**英语和俄语词典完整。八种新语言目前各有 75 条界面翻译；其余内容仍显示为英语。
+**可用情况：**英语和俄语词典完整。十一种新增语言目前各有 75 条界面翻译；其余内容仍显示为英语。
 
 ## 通过链接安装
 

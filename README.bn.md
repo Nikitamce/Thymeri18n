@@ -1,6 +1,6 @@
 <div align="center">
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [日本語](README.ja.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
 
 </div>
 
@@ -8,7 +8,7 @@
 
 Thymer ওয়ার্কস্পেস ইন্টারফেসের কমিউনিটি অনুবাদ। ইংরেজি ডিফল্ট ভাষা; কোনো অনুবাদ না থাকলে ইংরেজি দেখানো হয়। নির্বাচিত ভাষা বর্তমান ডিভাইসে সংরক্ষিত থাকে।
 
-**প্রাপ্যতা:** ইংরেজি ও রুশ অভিধান সম্পূর্ণ। নতুন আটটি ভাষার প্রতিটিতে আপাতত ৭৫টি ইন্টারফেস অনুবাদ আছে; বাকি লেখা ইংরেজিতে দেখানো হবে।
+**প্রাপ্যতা:** ইংরেজি ও রুশ অভিধান সম্পূর্ণ। অতিরিক্ত এগারোটি ভাষার প্রতিটিতে আপাতত ৭৫টি ইন্টারফেস অনুবাদ আছে; বাকি লেখা ইংরেজিতে দেখানো হবে।
 
 ## লিংক থেকে ইনস্টল
 
