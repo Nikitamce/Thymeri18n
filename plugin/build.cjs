@@ -11,6 +11,7 @@ for (const locale of Object.keys(cfg.names)) {
   const rules = read('rules.json')
   const editor = read('editor.json'), desktop = read('desktop.json')
   const templates = {editor:{},desktop:{}}
+  for (const key of Object.keys(cfg[locale] || {})) if (key.includes('${')) templates.editor[key]={}
   for (const {key,id,area} of registry) if (key.includes('${')) templates[area][key] = {omit:rules.omit?.[id],plurals:rules.plurals?.[id]}
   data.catalogs[locale] = {extra:cfg[locale] || {},editor,desktop,templates}
 }

@@ -4,12 +4,12 @@ module.exports = function createLookup(data, area) {
   const cache = new Map()
   function compile(locale) {
     const {editor,desktop,extra,templates} = catalogs[locale]
-    const dict = Object.assign(Object.create(null),extra,area === 'desktop' ? desktop : editor)
+    const dict = Object.assign(Object.create(null),area === 'desktop' ? desktop : editor,extra)
     const dynamic = new Map()
     for (const [key,rule] of Object.entries(templates[area])) {
       // Only match complete sentences with literal anchors. Never treat a bare value as UI.
       const parts=key.split(/(\$\{\d+\})/g)
-      if(parts[0].length<4 || parts.length>9 || !dict[key]) continue
+      if((parts[0].length<4 && !Object.hasOwn(extra,key)) || parts.length>9 || !dict[key]) continue
       const indices=[]
       const pattern=parts.map((p,i)=>{
         if(i%2===0)return p.replace(/[.*+?^{}()|[\]\\$]/g,'\\$&')
@@ -27,7 +27,7 @@ module.exports = function createLookup(data, area) {
       const normalized=k.replace(/\s+/g,' ')
       let v=dict[k]??dict[normalized]
       if(v===undefined && allowDynamic){
-        for(const {re,indices,rule,key} of dynamic.get(k.slice(0,4))||[]){
+        for(const {re,indices,rule,key} of [...dynamic.get(k.slice(0,4))||[],...dynamic.get('')||[]]){
           const match=re.exec(k)
           if(!match)continue
           const args=[]
