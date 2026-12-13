@@ -12,6 +12,8 @@ let writes=[],requests=0,deleted=false
 const record={guid:'page',getLineItems:async()=>[],insertFromHTML:async html=>{writes.push(html);return true},createLineItem:async()=>({setBlob:async()=>true,delete:async()=>{deleted=true}})}
 plugin.ui={getActivePanel:()=>({getActiveRecord:()=>record}),addCommandPaletteCommand(){}}
 plugin.data={uploadBlob:async()=>({guid:'photo',fileName:'page.png',fileSize:4})}
+assert.doesNotThrow(()=>plugin.onUnload())
+assert.doesNotThrow(()=>plugin.onUnload())
 plugin.onLoad()
 for(const x of ['javascript:alert(1)','http://localhost','https://user:pass@example.com','127.0.0.1','file:///etc','http://[::1]'])assert.throws(()=>plugin.address(x,true))
 const tick=()=>new Promise(r=>setImmediate(r))

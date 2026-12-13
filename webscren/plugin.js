@@ -64,11 +64,15 @@ class Plugin extends AppPlugin {
   }
 
   onUnload() {
-    this.life.abort()
+    // Thymer can discard an installation draft before onLoad runs.
+    this.life?.abort()
+    this.life = null
     this.closeDialog?.()
     this.hide()
-    for (const item of this.cache.values()) URL.revokeObjectURL(item.src)
-    this.cache.clear()
+    if (this.cache) {
+      for (const item of this.cache.values()) URL.revokeObjectURL(item.src)
+      this.cache.clear()
+    }
   }
 
   address(value, external) {
