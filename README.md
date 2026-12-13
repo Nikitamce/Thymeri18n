@@ -1,89 +1,57 @@
+<div align="center">
+
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [हिन्दी](README.hi.md) · [Español](README.es.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [বাংলা](README.bn.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+
+</div>
+
 # Thymer i18n
 
-Плагин переводит интерфейс рабочего пространства Thymer на русский язык. Английский используется по умолчанию. Выбор языка сохраняется на устройстве.
+Community translations for the Thymer workspace interface. English is the default language and the fallback for any missing translation. The plugin keeps the selected language on the current device.
 
-## Быстрая установка плагина
+> English and Russian are currently included in the plugin. The eight additional dictionaries are not yet available in the language selector; their README pages are ready while translation is being prepared.
 
-1. Откройте рабочее пространство Thymer и нажмите **Ctrl+P** или **Cmd+P** на macOS.
-2. Найдите **Plugins** и выберите **Add plugin → Install from URL**.
-3. Вставьте ссылку:
+## Install from a link
+
+1. Open your Thymer workspace and press **Ctrl+P** (**Cmd+P** on macOS).
+2. Find **Plugins**, then choose **Add plugin → Install from URL**.
+3. Paste this manifest URL:
 
    ```text
    https://github.com/Nikitamce/Thymeri18n/blob/plugin/plugin/thymer-plugin.json
    ```
 
-4. Нажмите **Load Plugin**, затем **Open Draft → Preview → Save**.
+4. Choose **Load Plugin**, then **Open Draft → Preview → Save**.
 
-## Как выбрать язык
+## Choose a language
 
-После установки плагина откройте Thymer в приложении или на сайте.
+Open your profile menu in the upper-left corner, select **Settings**, and choose a language from the **Interface language** selector at the top of the settings sidebar.
 
-1. Нажмите на свой профиль в левом верхнем углу и выберите **Settings**.
+![Open Settings from the profile menu](docs/images/open-settings.png)
 
-   ![Открытие настроек через меню профиля](docs/images/open-settings.png)
+![Choose a language in Settings](docs/images/select-language.png)
 
-2. Вверху панели настроек, под поиском, откройте список **Interface language** и выберите **Русский**.
+The plugin translates text inside the workspace. It does not translate the login screen, operating-system menus, or note content. Thymer updates may introduce new interface strings that need translations.
 
-   ![Переключатель языка интерфейса в настройках](docs/images/select-language.png)
+## Help with a translation
 
-Плагин работает внутри рабочего пространства. Экран входа и системные меню приложения он не переводит. После обновлений Thymer некоторые элементы интерфейса могут потребовать доработки. Установка и полный перевод в работающем приложении пока не проверены.
+Pull requests for languages and corrections are welcome. Use the exact English source keys, preserve placeholders and shortcuts, and open the pull request against the `plugin` branch. See the [contribution guide](CONTRIBUTING.md) for the full workflow.
 
-[Подробная инструкция и исходники плагина](https://github.com/Nikitamce/Thymeri18n/tree/plugin/plugin) включают ручную установку, сборку и порядок добавления других языков.
+## Repository contents
 
-## Помочь с переводом
+- `locales/` — English source and language dictionaries.
+- `registry/strings.json` — stable IDs and context for interface strings.
+- `plugin/` — installable global plugin and build tools.
+- `scripts/` — extraction, validation, coverage, and translation helpers.
 
-Новые языки добавляются через pull request в ветку `plugin`. Можно предложить полный перевод или начать с отдельных строк: пропущенные переводы показываются на английском. Инструкция на русском и английском — в [CONTRIBUTING.md](CONTRIBUTING.md).
+## Validate and build
 
-## Словари и инструменты
-
-Проект также содержит английские ключи, русские словари, реестр строк и инструменты проверки. Словари можно использовать отдельно от плагина.
-
-## Покрытие
-
-Снимок от 13 декабря 2026 года. Thymer Desktop 1.0.20, веб-клиент `app-3JCVOMCK.js`. Контрольные суммы исходных ресурсов указаны в [манифесте](manifest.json).
-
-| Раздел | Ключей | Переведено | Сохранено без изменений | Пропущено в словаре |
-| --- | ---: | ---: | ---: | ---: |
-| [Редактор](locales/ru/editor.json) | 3 775 | 3 664 | 111 | 0 |
-| [Оболочка](locales/ru/desktop.json) | 173 | 170 | 3 | 0 |
-| Всего | 3 948 | 3 834 | 114 | 0 |
-
-Из 4 540 кандидатов исключены 592 служебные строки, фрагменты кода, тестовые данные и другие записи вне выбранного интерфейса. Для повторной фильтрации сохранены только хеши этих ключей. Неизменённые обозначения включают названия продуктов, команды, примеры адресов и клавиши.
-
-Цифры отражают охват [реестра](registry/strings.json). Статический анализ может пропустить составные подписи, новые серверные сообщения, системные меню Electron и сторонние плагины. Переводы составных фраз, длину подписей и контекст нужно проверить в работающем клиенте.
-
-## Использование
-
-Для скриптов нужен Node.js 22.12+ с npm. Формат словарей — JSON в UTF-8. В [английском каталоге](locales/en) значения совпадают с ключами. Регистр и пунктуация значимы.
-
-```js
-import { translate } from './scripts/translate.mjs'
-
-translate('Settings') // Settings
-translate('Settings', { locale: 'ru' }) // Настройки
-translate('View', { locale: 'ru-RU', area: 'desktop' }) // Вид
-translate('View', { locale: 'ru', area: 'editor' }) // Представление
-translate('Home', { locale: 'ru', context: 'keyboard' }) // Home
-translate('Migrated ${0} record${1}', { locale: 'ru', args: [22, 's'] })
-// Перенесено 22 записи
-```
-
-[Пример загрузчика](scripts/translate.mjs) возвращает исходную английскую строку для неизвестного ключа или языка. Передавайте только строки интерфейса. Не заменяйте текст заметок, имена страниц и пользовательские значения. Результат предназначен для текстовых узлов. При выводе в HTML экранируйте данные в месте вставки.
-
-Метки `${0}`, `${1}` соответствуют позициям аргументов исходного шаблона, включая позиции за пределами извлечённого HTML-фрагмента. Передавайте полный массив. Вложенные фразы локализуются отдельно. [Правила русского языка](locales/ru/rules.json) задают контексты, пропуск английских окончаний и формы числительных через Intl.PluralRules. Для многих счётчиков используется нейтральная конструкция «Количество записей». Термины собраны в [глоссарии](glossary.json).
-
-## Проверка и обновление
+Requires Node.js 22.12 or newer.
 
 ```sh
 npm ci --ignore-scripts
 npm test
-npm run coverage
+node plugin/build.cjs
+node plugin/test-build.cjs
+cd plugin && node test.cjs
 ```
 
-Проверки охватывают хеш реестра, уникальность ключей и ID, совпадение каталогов, пустые значения, подстановки, переносы, разметку и сочетания клавиш. Отдельно проверяются контексты, выбор языка и формы числительных.
-
-1. Поместите в локальную папку `.work/` один распакованный статический файл `app-*.js`, файлы `main.js`, `*preload.js` и HTML оболочки из `app.asar`. Используйте только файлы программы без данных аккаунта.
-2. Запустите `npm run extract`. Анализатор Acorn разбирает JavaScript без выполнения. Для HTML используются эвристики. Список кандидатов сохраняется в `.work/candidates.json`, новые строки группируются по 100 в `.work/batches.json`. Поле `pos` указывает смещение начала литерала в кодовых единицах UTF-16, для отдельных HTML-файлов — начало документа.
-3. Подготовьте ответы в формате JSON с числовыми ID в качестве ключей и переводами в качестве значений. Выполните `node scripts/merge.mjs .work .work/answers.json`. Сборщик отклоняет конфликты и попытки заменить готовые записи. Принятые дополнения атомарно сохраняются в `.work/review.json`. Для новой версии используйте отдельную рабочую папку.
-4. После проверки дополнений создайте новый снимок с сохранением прежних ID. Обновите оба языка, контрольные суммы и статистику. Исчезнувшие строки сверяйте вручную. Исходный снимок остаётся в истории Git.
-5. Повторите проверки. Включайте в публикацию только файлы из `manifest.json`. Исходные бандлы приложения, рабочие файлы и зависимости в репозиторий не входят.
