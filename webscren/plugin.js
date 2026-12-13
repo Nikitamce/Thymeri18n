@@ -12,11 +12,30 @@ class Plugin extends AppPlugin {
       icon: 'ti-camera', onSelected: () => this.open()
     })
     const listen = (type, fn) => document.addEventListener(type, fn, {capture:true, signal:this.life.signal})
-    listen('pointerover', e => {
+    listen('pointerover', async e => {
       const a = e.target.closest?.('a[href]')
-      const hit = a && this.cache.get(a.href)
-      if (!hit || this.dialog || e.pointerType === 'touch') return
+      if (!a || this.dialog || e.pointerType === 'touch') return
       this.hide()
+      const record=this.active()
+      if(!record?.guid)return
+      const ticket=this.ticket={}
+      const key=record.guid+' '+a.href
+      let hit=this.cache.get(key)
+      if(!hit){
+        try {
+          await new Promise(resolve=>setTimeout(resolve,300))
+          if(ticket!==this.ticket)return
+          const items=await record.getLineItems(false)
+          const props=items.findLast(item=>item.props?.webscren_url===a.href && item.props.fileguid)?.props
+          if(!props || ticket!==this.ticket)return
+          const file=await this.data.getBlobFromPropertyFileValue({guid:props.fileguid})
+          if(!file || file.fileSize>8388608 || !/^image\/(png|jpeg)$/.test(file.contentType))return
+          const bytes=await file.download()
+          if(!bytes || bytes.byteLength>8388608 || ticket!==this.ticket || this.active()?.guid!==record.guid)return
+          hit={src:URL.createObjectURL(new Blob([bytes],{type:file.contentType})),size:Math.min(800,Math.max(180,Number(props.webscren_size)||300))}
+          this.cacheImage(key,hit)
+        } catch {return}
+      }
       const img = document.createElement('img')
       img.src = hit.src
       img.alt = 'Снимок страницы'
@@ -32,7 +51,17 @@ class Plugin extends AppPlugin {
     for (const type of ['pointerout','scroll','pointerdown','keydown']) listen(type,()=>this.hide())
   }
 
-  hide() { this.hover?.remove(); this.hover = null }
+  hide() { this.ticket=null; this.hover?.remove(); this.hover = null }
+
+  cacheImage(key,hit){
+    if(this.cache.has(key)){URL.revokeObjectURL(this.cache.get(key).src);this.cache.delete(key)}
+    this.cache.set(key,hit)
+    if(this.cache.size>10){
+      const oldest=this.cache.keys().next().value
+      URL.revokeObjectURL(this.cache.get(oldest).src)
+      this.cache.delete(oldest)
+    }
+  }
 
   onUnload() {
     this.life.abort()
@@ -71,7 +100,7 @@ class Plugin extends AppPlugin {
 
   active() { return this.ui.getActivePanel()?.getActiveRecord() }
 
-  async insert(record, href, label, blob, signal) {
+  async insert(record, href, label, blob, signal, hiddenSize) {
     const check = () => {
       signal.throwIfAborted()
       if (this.active()?.guid !== record.guid) throw Error('Страница изменилась. Откройте команду заново.')
@@ -91,6 +120,20 @@ class Plugin extends AppPlugin {
       after = parent
     }
     check()
+    if(file && hiddenSize){
+      const segments=[{type:'linkobj',text:{link:href,title:label||href}}]
+      const line=await record.createLineItem(null,after,'text',segments,null)
+      if(!line)throw Error('Не удалось создать ссылку.')
+      try{
+        check()
+        if(!await line.setMetaProperties({fileguid:file.guid,filename:file.fileName,filesize:file.fileSize,
+          webscren_url:href,webscren_size:hiddenSize}))throw Error('Не удалось сохранить снимок.')
+      }catch(error){
+        if(!await line.delete().catch(()=>false))throw Error('Ссылка осталась без снимка. Проверьте страницу.')
+        throw error
+      }
+      return
+    }
     const anchor = document.createElement('a')
     anchor.href = href
     anchor.textContent = label || href
@@ -123,6 +166,7 @@ class Plugin extends AppPlugin {
       <label>Текст ссылки (необязательно)<input name="caption" maxlength="240"></label>
       <label><input type="checkbox" name="shot"> Добавить скриншот вместе со ссылкой</label>
       <section hidden>
+        <label><input type="checkbox" name="hoverOnly" checked> Показывать снимок только при наведении</label>
         <p>Thum.io получит полный адрес, включая параметры после «?». Используйте только публичные ссылки без личных данных и ключей доступа.</p>
         <div style="overflow-wrap:anywhere;font-family:monospace" data-address></div>
         <button type="button" data-load>Передать адрес Thum.io и получить снимок</button>
@@ -199,21 +243,15 @@ class Plugin extends AppPlugin {
       try {
         const href=this.address(site.value,shot.checked)
         status.textContent='Вставляем…'
-        await this.insert(record,href,caption.value.trim(),blob,session.signal)
+        await this.insert(record,href,caption.value.trim(),blob,session.signal,form.elements.hoverOnly.checked?Number(size.value):null)
         if(session.signal.aborted)return
         if(blob){
           if(remember.checked){
             this.size=Number(size.value)
             try{localStorage.setItem('thymer_preview_size',size.value)}catch{}
           }
-          if(this.cache.has(href)){URL.revokeObjectURL(this.cache.get(href).src);this.cache.delete(href)}
-          this.cache.set(href,{src,size:Number(size.value)})
+          this.cacheImage(record.guid+' '+href,{src,size:Number(size.value)})
           src=null
-          if(this.cache.size>10){
-            const key=this.cache.keys().next().value
-            URL.revokeObjectURL(this.cache.get(key).src)
-            this.cache.delete(key)
-          }
         }
         close()
       } catch(err) {
