@@ -6,7 +6,11 @@ const ru = { locale: 'ru-RU' }
 test('English fallback and exact keys', () => {
   assert.equal(t('Settings'), 'Settings')
   assert.equal(t('Settings', ru), 'Настройки')
-  assert.equal(t('Settings', { locale: 'de' }), 'Settings')
+  assert.equal(t('Settings', { locale: 'zz-ZZ' }), 'Settings')
+  assert.equal(t('January', { locale: 'de-DE' }), 'Januar')
+  assert.equal(t('January', { locale: 'zh-Hans' }), t('January', { locale: 'zh-CN' }))
+  assert.notEqual(t('January', { locale: 'zh-CN' }), 'January')
+  assert.equal(t('January', { locale: 'zh-Hant' }), 'January')
   assert.equal(t('settings', ru), 'settings')
   assert.equal(t('toString', ru), 'toString')
 })

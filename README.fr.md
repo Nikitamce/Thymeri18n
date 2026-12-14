@@ -8,7 +8,7 @@
 
 Traductions communautaires de l’interface de l’espace de travail Thymer. L’anglais est la langue par défaut et remplace toute traduction manquante. Le choix de langue est enregistré sur l’appareil utilisé.
 
-**Disponibilité :** les dictionnaires anglais et russe sont complets. Chacune des onze langues supplémentaires contient pour l’instant 75 libellés traduits ; le reste s’affiche en anglais.
+**Couverture**: Les dictionnaires de la version 1.4.0 couvrent les 3 948 clés du catalogue anglais de ce dépôt : 3 775 pour l’éditeur et 173 pour l’application de bureau. Les textes ajoutés par de futures mises à jour de Thymer ne sont pas inclus dans ce total.
 
 ## Installation depuis un lien
 
@@ -19,6 +19,8 @@ Traductions communautaires de l’interface de l’espace de travail Thymer. L�
    `https://github.com/Nikitamce/Thymeri18n/blob/plugin/plugin/thymer-plugin.json`
 
 4. Cliquez sur **Load Plugin**, puis sur **Open Draft → Preview → Save**.
+
+Pour mettre à jour le plugin, choisissez **Check for updates** dans **Plugins**, puis **Update → Open Draft → Preview → Save**.
 
 ## Choisir une langue
 
@@ -33,4 +35,3 @@ Le plugin traduit l’interface de l’espace de travail, mais pas l’écran de
 ## Contribuer
 
 Les pull requests pour ajouter une langue ou corriger une traduction sont les bienvenues. Gardez les clés anglaises, les variables et les raccourcis inchangés. Ciblez la branche `plugin`. Consultez le [guide des contributions](CONTRIBUTING.md).
-

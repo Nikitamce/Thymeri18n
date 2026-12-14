@@ -16,11 +16,10 @@ export function read(file) {
   })
   return result
 }
-const tokens = (s) =>
+const tokens = (s, source) =>
   (
-    s
+    (source ? s.replace(/(?<!press )(?<!pressing )\bEnter (?=[a-z])/g, '') : s)
       .replace(/hold shift/g, 'hold Shift')
-      .replace(/(?<!press )(?<!pressing )\bEnter (?=[a-z])/g, '')
       .replace(/Shift\+click/g, 'Shift')
       .match(
         /\$\{\d+\}|\n|<\/?[a-zA-Z]+(?:\s[^<>]*)?>|&(?:lt|gt|#\d+|nbsp);|(?:Ctrl|Shift|Alt|Cmd|Meta)\+[\w+]+|\b(?:Shift|Enter|Escape|Backspace|Tab|F\d{1,2})\b/g,
@@ -31,12 +30,34 @@ const tokens = (s) =>
         /\b(?:press|pressing|key)\s+Tab\b/i.test(s) ||
         /(?:Ctrl|Shift|Alt|Cmd|Meta)\+Tab/.test(s),
       ).sort()
+// These are typed commands, confirmation phrases or machine-readable examples.
+// Translating them makes the corresponding workflow fail, even with valid JSON.
+const literals = [
+  'thymer-plugin.json', 'thymer-theme.json', 'team@thymer.com',
+  'YYYY-MM-DD', '2026-02-14', '1.2.3', '1.0.15',
+  '$ ls /thymer/', '$ query @task NOT @done', 'help ai', 'help shell',
+  'help edit', 'help query', 'help thyctl', '@status="Done" OR @lead.Company="Acme"',
+]
+const confirmations = new Map([
+  ["type 'delete' to confirm", ['delete']],
+  ["Please type 'delete' to confirm.", ['delete']],
+  ["You need to confirm by typing 'close'", ['close']],
+  ['The theme base must be basic, simple, or none.', ['basic', 'simple', 'none']],
+  ['The plugin type must be "global" or "collection".', ['global', 'collection']],
+])
 export function check(r, v) {
   assert(
     typeof v === 'string' && v.trim() && !v.includes('\uFFFD'),
     'Empty or invalid: ' + r.id,
   )
-  assert.deepEqual(tokens(v), tokens(r.key), 'Special tokens: ' + r.id)
+  assert.deepEqual(tokens(v, false), tokens(r.key, true), 'Special tokens: ' + r.id)
+  for (const text of literals)
+    if (r.key.includes(text)) assert(v.includes(text), 'Missing literal ' + text + ': ' + r.id)
+  for (const text of confirmations.get(r.key) || [])
+    assert(v.includes(text), 'Missing literal ' + text + ': ' + r.id)
+  if (r.key.includes("letters 'delete'")) assert(/\bdelete\b/.test(v), 'delete: ' + r.id)
+  if (r.key.startsWith('close:') || r.key.includes("letters 'close'"))
+    assert(/\bclose\b/.test(v), 'close: ' + r.id)
 }
 export function validate() {
   const manifest = read('manifest.json')
@@ -58,6 +79,10 @@ export function validate() {
   const ids = new Map(rows.map((r) => [r.id, r]))
   const localeConfig = read('plugin/locale.json')
   const { defaultLocale, names } = localeConfig
+  const pluginKeys = Object.keys(localeConfig.ru).sort()
+  const installed = fs.readdirSync('locales', { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name).sort()
+  assert.deepEqual(installed, Object.keys(names).sort(), 'Unregistered or absent locale directory')
   assert(names && names[defaultLocale], 'Default locale must have a display name')
   assert.equal(defaultLocale, 'en', 'English is the source and fallback locale')
   for (const locale of Object.keys(names)) {
@@ -98,18 +123,23 @@ export function validate() {
     const rules = read(dir + 'rules.json')
     assert(rules && typeof rules === 'object', 'Invalid rules for ' + locale)
     const extraKeys = new Set(Object.keys(localeConfig[locale] || {}))
+    assert.deepEqual([...extraKeys].sort(), pluginKeys, 'Plugin keys: ' + locale)
     for (const area of ['desktop', 'editor']) {
       const translations = read(dir + area + '.json')
-      const list = rows.filter((r) => r.area === area)
+      const list = new Map(rows.filter((r) => r.area === area).map((r) => [r.key, r]))
+      for (const row of list.values()) {
+        assert(Object.hasOwn(translations, row.key), 'Missing ' + locale + '/' + area + ': ' + row.key)
+        if (row.invariant) assert.equal(translations[row.key], row.key, 'Protected literal: ' + locale + '/' + row.id)
+      }
       for (const [key, value] of Object.entries(translations)) {
-        const row = list.find((r) => r.key === key)
+        const row = list.get(key)
         assert(row || extraKeys.has(key), `Unknown ${locale}/${area} key: ${key}`)
-        check(row || { id: 'extra:' + key, key }, value)
+        check({ id: locale + '/' + (row?.id ?? key), key }, value)
         if (locale === 'ru' && row)
           assert.equal(value === key, !!row.invariant, 'Invariant: ' + row.id)
       }
       for (const [key, variants] of Object.entries(rules.contexts?.[area] || {})) {
-        const row = list.find((r) => r.key === key)
+        const row = list.get(key)
         assert(row, `Unknown ${locale}/${area} context key: ${key}`)
         assert(variants && typeof variants === 'object')
         for (const value of Object.values(variants)) check(row, value)

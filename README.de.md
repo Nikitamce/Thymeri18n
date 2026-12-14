@@ -8,7 +8,7 @@
 
 Community-Übersetzungen der Thymer-Arbeitsbereichsoberfläche. Englisch ist die Standardsprache und dient als Ersatz für fehlende Übersetzungen. Die Sprachauswahl wird auf dem aktuellen Gerät gespeichert.
 
-**Verfügbarkeit:** Die Wörterbücher für Englisch und Russisch sind vollständig. Die elf weiteren Sprachen enthalten derzeit jeweils 75 übersetzte Beschriftungen; alle übrigen Texte werden auf Englisch angezeigt.
+**Abdeckung**: Die Wörterbücher in Version 1.4.0 decken alle 3.948 Schlüssel des englischen Stands im Repository ab: 3.775 für den Editor und 173 für die Desktop-App. Texte aus späteren Thymer-Updates sind darin nicht enthalten.
 
 ## Über einen Link installieren
 
@@ -19,6 +19,8 @@ Community-Übersetzungen der Thymer-Arbeitsbereichsoberfläche. Englisch ist die
    `https://github.com/Nikitamce/Thymeri18n/blob/plugin/plugin/thymer-plugin.json`
 
 4. Klicke auf **Load Plugin** und anschließend auf **Open Draft → Preview → Save**.
+
+Zum Aktualisieren wähle im Bereich **Plugins** den Punkt **Check for updates**, dann **Update → Open Draft → Preview → Save**.
 
 ## Sprache auswählen
 
@@ -33,4 +35,3 @@ Das Plugin übersetzt die Oberfläche im Arbeitsbereich. Anmeldebildschirm, Betr
 ## Mitübersetzen
 
 Pull Requests für neue Sprachen und Korrekturen sind willkommen. Ändere weder englische Schlüssel noch Platzhalter oder Tastenkürzel. Richte deinen Pull Request an den Branch `plugin`. Weitere Informationen stehen im [Beitragsleitfaden](CONTRIBUTING.md).
-

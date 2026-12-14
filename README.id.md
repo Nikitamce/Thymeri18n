@@ -8,7 +8,7 @@
 
 Terjemahan komunitas untuk antarmuka ruang kerja Thymer. Bahasa Inggris adalah bahasa default dan digunakan jika terjemahan belum tersedia. Pilihan bahasa disimpan di perangkat yang digunakan.
 
-**Ketersediaan:** kamus Inggris dan Rusia lengkap. Masing-masing dari sebelas bahasa tambahan saat ini memiliki 75 label terjemahan; teks lainnya ditampilkan dalam bahasa Inggris.
+**Cakupan**: Kamus versi 1.4.0 mencakup semua 3.948 kunci dalam cuplikan katalog bahasa Inggris di repositori: 3.775 untuk editor dan 173 untuk aplikasi desktop. Teks yang ditambahkan pada pembaruan Thymer berikutnya tidak termasuk dalam jumlah ini.
 
 ## Instal dari URL
 
@@ -19,6 +19,8 @@ Terjemahan komunitas untuk antarmuka ruang kerja Thymer. Bahasa Inggris adalah b
    `https://github.com/Nikitamce/Thymeri18n/blob/plugin/plugin/thymer-plugin.json`
 
 4. Klik **Load Plugin**, lalu **Open Draft → Preview → Save**.
+
+Untuk memperbarui, pilih **Check for updates** di panel **Plugins**, lalu **Update → Open Draft → Preview → Save**.
 
 ## Memilih bahasa
 
@@ -33,4 +35,3 @@ Plugin menerjemahkan teks antarmuka di dalam ruang kerja. Plugin tidak menerjema
 ## Berkontribusi
 
 Pull request untuk bahasa baru dan koreksi terjemahan sangat diterima. Pertahankan kunci bahasa Inggris, placeholder, dan pintasan keyboard. Arahkan pull request ke branch `plugin`. Baca [panduan kontribusi](CONTRIBUTING.md).
-

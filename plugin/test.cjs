@@ -5,7 +5,33 @@ const tick=()=>new Promise(r=>setImmediate(r))
  const dom=new JSDOM('<aside class="settings-dialog-nav"><div class="settings-dialog-nav-title">Settings</div><div class="settings-dialog-nav-search"></div><div class="settings-dialog-nav-scroll"><button>Theme</button></div></aside><div contenteditable="true">Settings</div>',{url:'https://example.test',runScripts:'outside-only'})
  const c=dom.getInternalVMContext();c.AppPlugin=class {};vm.runInContext(fs.readFileSync('plugin.js','utf8')+';globalThis.instance=new Plugin()',c)
  c.instance.onLoad();await tick()
- let sel=dom.window.document.querySelector('select');assert.equal(sel.value,'en');sel.value='ru';sel.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await tick()
+ const sel=dom.window.document.querySelector('select')
+ const config=require('./locale.json')
+ assert.equal(sel.value,'en')
+ assert.deepEqual(Array.from(sel.options, o=>o.value),Object.keys(config.names))
+ const dynamic=dom.window.document.createElement('div')
+ dynamic.className='toast'
+ dynamic.textContent='Code Block: Python'
+ dom.window.document.body.append(dynamic)
+ const nextLocale=async locale=>{
+  sel.value=locale
+  sel.dispatchEvent(new dom.window.Event('change',{bubbles:true}))
+  await tick()
+  assert.equal(dom.window.localStorage.getItem('thymer-i18n-language'),locale)
+ }
+ const source='Code Block: ${0}'
+ for(const locale of Object.keys(config.names).filter(l=>l!=='en').concat('en')){
+  await nextLocale(locale)
+  const dict=require('../locales/'+locale+'/editor.json')
+  const extra=config[locale] || {}
+  assert.equal(dom.window.document.querySelector('button').textContent,dict.Theme,locale)
+  assert.equal(sel.getAttribute('aria-label'),extra['Interface language'] || 'Interface language',locale)
+  assert.equal(dynamic.textContent,(extra[source] || source).replace('${0}','Python'),locale)
+  assert.equal(dom.window.document.querySelector('[contenteditable]').textContent,'Settings',locale)
+ }
+ dynamic.remove()
+ console.log('Settings, dynamic text and protected content:',sel.options.length,'languages')
+ await nextLocale('ru')
  assert.equal(dom.window.document.querySelector('button').textContent,'Тема');assert.equal(dom.window.document.querySelector('[contenteditable]').textContent,'Settings')
  const menu=dom.window.document.createElement('div')
  menu.innerHTML='<div class="autocomplete--option"><span class="autocomplete--option-label">Date <b>or</b> time</span></div><div class="autocomplete--option-label">Code Block: Python</div><div class="autocomplete--option-label">Create "inser" in</div><div class="datepicker-calendar"><span class="current-month">December 2026</span><div class="datepicker-weekdays">'+[...'MTWTFSS'].map(x=>'<div class="weekday">'+x+'</div>').join('')+'</div><span>Set time</span></div>'

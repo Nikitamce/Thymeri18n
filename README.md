@@ -8,7 +8,7 @@
 
 Community translations for the Thymer workspace interface. English is the default language and the fallback for any missing translation. The plugin keeps the selected language on the current device.
 
-> English and Russian have full dictionaries. Each of the eleven additional languages currently has 75 translated interface labels; the rest falls back to English. Coverage will grow through follow-up translations and community pull requests.
+> Version 1.4.0 includes all 3,948 keys in the repository’s English snapshot (3,775 editor and 173 desktop) in all 13 language dictionaries, including English. This is catalog coverage, not a guarantee that every string in a newer Thymer release is covered.
 
 ## Install from a link
 
@@ -21,6 +21,8 @@ Community translations for the Thymer workspace interface. English is the defaul
    ```
 
 4. Choose **Load Plugin**, then **Open Draft → Preview → Save**.
+
+To update an existing installation, use **Plugins → Check for updates → Update**, then **Open Draft → Preview → Save**.
 
 ## Choose a language
 
@@ -50,6 +52,7 @@ Requires Node.js 22.12 or newer.
 ```sh
 npm ci --ignore-scripts
 npm test
+npm run coverage
 node plugin/build.cjs
 node plugin/test-build.cjs
 cd plugin && node test.cjs

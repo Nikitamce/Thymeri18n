@@ -8,7 +8,7 @@
 
 Traduções comunitárias da interface do espaço de trabalho Thymer. O inglês é o idioma padrão e é usado quando falta uma tradução. A escolha do idioma fica salva no dispositivo atual.
 
-**Disponibilidade:** inglês e russo têm dicionários completos. Cada um dos onze idiomas adicionais contém, por enquanto, 75 rótulos traduzidos; o restante aparece em inglês.
+**Cobertura**: Os dicionários da versão 1.4.0 incluem todas as 3.948 chaves do catálogo em inglês do repositório: 3.775 do editor e 173 do aplicativo para desktop. Textos de atualizações futuras do Thymer não entram nessa contagem.
 
 ## Instalar por link
 
@@ -19,6 +19,8 @@ Traduções comunitárias da interface do espaço de trabalho Thymer. O inglês 
    `https://github.com/Nikitamce/Thymeri18n/blob/plugin/plugin/thymer-plugin.json`
 
 4. Clique em **Load Plugin** e depois em **Open Draft → Preview → Save**.
+
+Para atualizar, selecione **Check for updates** no painel **Plugins** e siga **Update → Open Draft → Preview → Save**.
 
 ## Escolher o idioma
 
@@ -33,4 +35,3 @@ O plugin traduz a interface dentro do espaço de trabalho. Ele não traduz a tel
 ## Contribuir
 
 Pull requests com novos idiomas e correções são bem-vindos. Mantenha as chaves em inglês, os marcadores e os atalhos sem alterações. Envie o pull request para a branch `plugin`. Consulte o [guia de contribuição](CONTRIBUTING.md).
-
