@@ -1,7 +1,7 @@
 {
   "name": "Website Screenshot",
   "icon": "ti-camera",
-  "description": "Скриншоты веб-страниц.",
+  "description": "Ссылки и снимки страниц с выбором области и размера миниатюры.",
   "ver": 1,
   "item_name": "Note",
   "show_sidebar_items": true,

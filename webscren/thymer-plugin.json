@@ -3,9 +3,9 @@
   "id": "nikitamce.website-screenshot",
   "name": "Website Screenshot",
   "author": "Nikitamce",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "global",
-  "description": "Ссылка или снимок публичной страницы через Thum.io с подтверждением отправки адреса.",
+  "description": "Ссылки, снимки через Thum.io с подтверждением или свои файлы PNG/JPEG. Кадрирование и просмотр миниатюр на странице.",
   "files": {
     "config": "plugin.json",
     "js": "plugin.js"
