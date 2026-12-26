@@ -220,9 +220,12 @@ const js = fs.readFileSync(__dirname + '/' + manifest.files.js, 'utf8')
       await page.waitForSelector('body > img')
       const preview = await q('body > img').evaluate(async (el) => {
         await el.decode()
-        return [el.style.width, el.naturalWidth, el.naturalHeight]
+        return [parseFloat(el.style.width), parseFloat(el.style.height), el.naturalWidth, el.naturalHeight]
       })
-      assert.deepEqual(preview, i ? ['240px', w, h] : ['610px', 360, 360])
+      // Stored width is the upper bound; little room shrinks it, never the proportions.
+      const [shownW, shownH, natW, natH] = preview
+      assert.deepEqual([natW, natH], i ? [w, h] : [360, 360])
+      assert(shownW <= (i ? 240 : 610) && Math.abs(shownW / shownH - natW / natH) < 0.02, String(preview))
       await page.mouse.move(0, 0)
       await page.waitForSelector('body > img', { state: 'detached' })
     }
@@ -237,7 +240,9 @@ const js = fs.readFileSync(__dirname + '/' + manifest.files.js, 'utf8')
     await q('[data-cancel]').click()
     await q('a').nth(1).focus()
     await page.waitForSelector('body > img')
-    assert.equal(await q('body > img').evaluate((el) => el.style.width), '430px')
+    // The tall picture is limited by height, so it is narrower than 430 px but keeps its proportions.
+    const [fw, fh] = await q('body > img').evaluate((el) => [parseFloat(el.style.width), parseFloat(el.style.height)])
+    assert(fw <= 430 && Math.abs(fw / fh - w / h) < 0.02, fw + 'x' + fh)
     await page.keyboard.press('Escape')
     await page.waitForSelector('body > img', { state: 'detached' })
     console.log('OK: page chooser, change only second width, keyboard focus + Escape')

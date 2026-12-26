@@ -20,6 +20,8 @@ function fixture(t) {
   w.HTMLImageElement.prototype.decode = async function() {
     Object.defineProperties(this, {naturalWidth:{value:1200,configurable:true}, naturalHeight:{value:720,configurable:true}})
   }
+  // jsdom has no 2D canvas either. Tests that read pixels install their own.
+  w.HTMLCanvasElement.prototype.getContext = () => null
   let serial = 0
   w.URL.createObjectURL = () => 'blob:' + (++serial)
   w.URL.revokeObjectURL = url => revoked.push(url)
@@ -98,6 +100,28 @@ test('remote capture permits public HTTP(S), not local addresses, credentials or
   assert.equal(plugin.address('localhost:9000/page#anchor', false),'https://localhost:9000/page#anchor')
 })
 
+test('capture asks for the chosen height, fresh copies on request, and remembers the height', async t => {
+  const {plugin,open,sent,w} = fixture(t)
+  const base = 'https://image.thum.io/get/noanimate/width/1200/'
+  assert.equal(plugin.captureURL(href), base + 'crop/750/' + href)
+  assert.equal(plugin.captureURL(href, {crop:'1200', fresh:true}), base + 'crop/1200/maxAge/1/' + href)
+  assert.equal(plugin.captureURL(href, {crop:'99999'}), base + 'crop/750/' + href)
+  const form = open()
+  const {shot,crop,fresh} = form.elements
+  shot.click()
+  assert.equal(crop.value,'750')
+  crop.value = '675'
+  crop.onchange()
+  fresh.click()
+  form.querySelector('[data-load]').click()
+  await tick()
+  assert.equal(sent[0].url, base + 'crop/675/maxAge/1/' + href)
+  assert.equal(w.localStorage.getItem('thymer_capture_crop'),'675')
+  plugin.onUnload()
+  plugin.onLoad()
+  assert.equal(plugin.crop,675)
+})
+
 test('ordinary link escapes HTML, without a network request or upload', async t => {
   const {open,writes,sent,uploads} = fixture(t)
   const form = open()
@@ -119,7 +143,7 @@ test('explicit consent, one remote request, saved width and hover-only metadata'
   form.querySelector('[data-load]').click()
   await tick()
   assert.equal(sent.length,1)
-  assert.equal(sent[0].url, 'https://image.thum.io/get/noanimate/width/1200/'+href+'?q=test')
+  assert.equal(sent[0].url, 'https://image.thum.io/get/noanimate/width/1200/crop/750/'+href+'?q=test')
   assert.equal(sent[0].opts.credentials,'omit')
   assert.equal(sent[0].opts.referrerPolicy,'no-referrer')
   assert.equal(sent[0].opts.redirect,'error')
@@ -207,6 +231,125 @@ test('presets, keyboard movement, reset and scaling stay in source pixels', asyn
   assert(Math.abs(left() - before - 10/1200*100)<1e-3)
 })
 
+test('presets start at the top of a page screenshot, free selection stays centred', async t => {
+  const {open} = fixture(t)
+  const form = open()
+  form.elements.shot.click()
+  form.querySelector('[data-load]').click()
+  await tick()
+  const {aspect} = form.elements
+  const frame = form.querySelector('[data-frame]')
+  for (const [value, top, left] of [['16:9','0%',0],['1:1','0%',(1200-720)/2/1200*100],['free',(720-540)/2/720*100+'%',(1200-900)/2/1200*100]]) {
+    aspect.value = value
+    aspect.onchange()
+    assert.equal(frame.style.top, String(top).endsWith('%') ? top : top + '%')
+    assert(Math.abs(parseFloat(frame.style.left) - left) < 1e-3, value)
+  }
+})
+
+test('drawing and every corner handle keep a preset ratio; free drawing and Alt + arrows resize', async t => {
+  const {open} = fixture(t)
+  const form = open()
+  form.elements.shot.click()
+  form.querySelector('[data-load]').click()
+  await tick()
+  const {aspect} = form.elements
+  const stage = form.querySelector('[data-stage]'), frame = form.querySelector('[data-frame]')
+  stage.querySelector('img').getBoundingClientRect = () => ({left:0, top:0, width:1200, height:720})
+  const pixels = () => form.querySelector('[data-pixels]').textContent
+  const ev = (x, y, target = stage, extra = {}) => ({button:0, pointerId:1, clientX:x, clientY:y, target, preventDefault(){}, ...extra})
+  const drag = (from, to, target) => {
+    stage.onpointerdown(ev(...from, target))
+    stage.onpointermove(ev(...to, target))
+    stage.onpointerup(ev(...to, target))
+  }
+  aspect.value = '16:9'
+  aspect.onchange()
+  drag([100,100],[500,200])
+  assert.equal(pixels(),'400 × 225 px')
+  assert.equal(aspect.value,'16:9')
+  drag([0,0],[300,200], frame.querySelector('[data-resize=nw]'))
+  assert.equal(pixels(),'222 × 125 px')
+  assert(Math.abs(parseFloat(frame.style.left) - 278/1200*100) < 1e-3)
+  drag([0,0],[1100,700], frame.querySelector('[data-resize=se]'))
+  assert.equal(pixels(),'889 × 500 px')
+  // A click outside the frame moves it there without changing its size.
+  stage.onpointerdown(ev(600,360))
+  stage.onpointerup(ev(600,360))
+  assert.equal(pixels(),'889 × 500 px')
+  assert(Math.abs(parseFloat(frame.style.left) - 156/1200*100) < 1e-3)
+  aspect.value = 'full'
+  aspect.onchange()
+  drag([10,20],[310,420])
+  assert.equal(aspect.value,'free')
+  assert.equal(pixels(),'300 × 400 px')
+  const key = (k, mods = {}) => stage.dispatchEvent(new form.ownerDocument.defaultView.KeyboardEvent('keydown',{key:k, ...mods}))
+  key('ArrowRight',{altKey:true})
+  key('ArrowDown',{altKey:true, shiftKey:true})
+  assert.equal(pixels(),'301 × 410 px')
+})
+
+test('content box trims empty margins and leaves pages without margins alone', async t => {
+  const {plugin,open,w} = fixture(t)
+  const W = 100, H = 60
+  const pixels = (fill) => {
+    const data = new Uint8ClampedArray(W * H * 4)
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const v = fill(i, j) ? 0 : 255, o = (j * W + i) * 4
+      data[o] = data[o+1] = data[o+2] = v
+      data[o+3] = 255
+    }
+    return data
+  }
+  let data = pixels((i, j) => i >= 20 && i < 60 && j >= 10 && j < 30)
+  w.HTMLCanvasElement.prototype.getContext = () => ({drawImage(){}, getImageData:() => ({data})})
+  assert.deepEqual({...plugin.contentBox({}, {x:0, y:0, w:W, h:H})}, {x:12, y:2, w:56, h:36})
+  assert.deepEqual({...plugin.contentBox({}, {x:100, y:50, w:W, h:H})}, {x:112, y:52, w:56, h:36})
+  data = pixels(() => false)
+  assert.equal(plugin.contentBox({}, {x:0, y:0, w:W, h:H}), null)
+  data = pixels((i, j) => (i + j) % 2)
+  assert.equal(plugin.contentBox({}, {x:0, y:0, w:W, h:H}), null)
+  // In the dialog: the full 1200 × 720 picture maps through the 480 px sample.
+  w.HTMLCanvasElement.prototype.getContext = () => ({drawImage(){}, getImageData:(x, y, cw, ch) => {
+    const data = new Uint8ClampedArray(cw * ch * 4).fill(255)
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++)
+      if (i >= cw * .2 && i < cw * .6 && j >= ch / 6 && j < ch / 2) data.fill(0, (j * cw + i) * 4, (j * cw + i) * 4 + 3)
+    return {data}
+  }})
+  const form = open()
+  form.elements.shot.click()
+  form.querySelector('[data-load]').click()
+  await tick()
+  assert.match(form.querySelector('[role=status]').textContent,/пустые поля/)
+  form.querySelector('[data-trim]').click()
+  assert.equal(form.elements.aspect.value,'free')
+  assert.equal(form.querySelector('[data-pixels]').textContent,'496 × 256 px')
+})
+
+test('pasting a picture uses it as a local file without Thum.io; text paste is untouched', async t => {
+  const {open,picture,w,sent,uploads,items} = fixture(t)
+  const form = open()
+  const dialog = form.closest('dialog')
+  const paste = files => {
+    const e = new w.Event('paste', {bubbles:true, cancelable:true})
+    Object.defineProperty(e, 'clipboardData', {value:{files}})
+    dialog.dispatchEvent(e)
+    return e
+  }
+  assert(!paste([]).defaultPrevented)
+  assert(!form.elements.shot.checked)
+  assert(paste([new w.File([png], 'shot.png', {type:'image/png'})]).defaultPrevented)
+  await tick()
+  assert(form.elements.shot.checked)
+  assert.equal(form.elements.source.value,'local')
+  assert(!form.querySelector('[type=submit]').disabled)
+  form.requestSubmit()
+  await tick()
+  assert.equal(sent.length,0)
+  assert.equal(uploads.length,1)
+  assert.equal(items[0].props.fileguid,'photo1')
+})
+
 test('each duplicate URL follows its own line; ordinary links stay ordinary', t => {
   const {plugin,add,root,items} = fixture(t)
   const a = add('1','Снимок','old'), plain = add('2','Снимок'), b = add('3','Снимок','new')
@@ -245,6 +388,9 @@ test('hover after reload reads legacy metadata only from Thymer, then uses the c
   plugin.ticket = a
   await plugin.showPreview(a)
   assert(plugin.hover)
+  // 1200 × 720 at the stored 300 px width keeps its proportions exactly.
+  assert.deepEqual([plugin.hover.style.width, plugin.hover.style.height], ['300px','180px'])
+  assert.deepEqual({...plugin.fitBox(1200, 2400, 300, 200)}, {width:100, height:200})
   assert.equal(sent.length,0)
   assert.deepEqual(downloads,['older'])
 })

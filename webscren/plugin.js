@@ -3,9 +3,12 @@ class Plugin extends AppPlugin {
     this.life = new AbortController()
     this.cache = new Map()
     this.size = 300
+    this.crop = 750
     try {
       const n = Number(localStorage.getItem('thymer_preview_size'))
       if (n >= 180 && n <= 800) this.size = n
+      const c = Number(localStorage.getItem('thymer_capture_crop'))
+      if (this.cropHeights.includes(c)) this.crop = c
     } catch {}
     this.ui.addCommandPaletteCommand({
       label: 'Insert Website (Link or Screenshot) · Ссылка или скриншот',
@@ -131,21 +134,33 @@ class Plugin extends AppPlugin {
     const img = document.createElement('img')
     img.alt = 'Снимок страницы'
     img.src = src
-    img.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;border-radius:8px;box-shadow:0 4px 18px #0006;object-fit:contain;height:auto'
+    // Measure before showing. Sizing the box first and fixing it on load
+    // briefly drew a letterboxed, misplaced frame around tall or wide shots.
+    try { await img.decode() } catch { return }
+    if (!current() || this.ticket !== a) return
     const rect = a.getBoundingClientRect()
     const below = innerHeight - rect.bottom >= rect.top
     const space = (below ? innerHeight - rect.bottom : rect.top) - 14
     if (space < 32) return
-    const width = Math.min(this.previewWidth(props.webscren_size), innerWidth - 16)
+    const {width, height} = this.fitBox(img.naturalWidth, img.naturalHeight,
+      Math.min(this.previewWidth(props.webscren_size), innerWidth - 16), Math.min(space, innerHeight * .55))
+    img.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;border-radius:8px;' +
+      'box-shadow:0 4px 18px #0006;background:Canvas;max-width:none;max-height:none'
     img.style.width = width + 'px'
-    const maxHeight = Math.min(space, innerHeight * .55)
-    img.style.maxHeight = maxHeight + 'px'
-    img.onload = () => { img.style.maxWidth = maxHeight * img.naturalWidth / img.naturalHeight + 'px' }
+    img.style.height = height + 'px'
     img.style.left = Math.max(8, Math.min(rect.left, innerWidth - width - 8)) + 'px'
     if (below) img.style.top = rect.bottom + 6 + 'px'
     else img.style.bottom = innerHeight - rect.top + 6 + 'px'
+    this.hover?.remove()
     document.body.append(img)
     this.hover = img
+  }
+
+  // Largest size with the image's own proportions inside maxWidth × maxHeight.
+  fitBox(naturalWidth, naturalHeight, maxWidth, maxHeight) {
+    if (!naturalWidth || !naturalHeight) return {width:Math.round(maxWidth), height:Math.round(maxHeight)}
+    const k = Math.min(maxWidth / naturalWidth, maxHeight / naturalHeight)
+    return {width:Math.max(1, Math.round(naturalWidth * k)), height:Math.max(1, Math.round(naturalHeight * k))}
   }
 
   // Cache only the decoded attachment by GUID, not URL, caption or width.
@@ -211,8 +226,17 @@ class Plugin extends AppPlugin {
     return url.href
   }
 
-  async capture(href, signal) {
-    const response = await fetch('https://image.thum.io/get/noanimate/width/1200/'+href, {
+  // Thum.io renders a 1200 px wide viewport and by default keeps 1200 px of
+  // height, a square that is mostly below the fold. Ask for the chosen height.
+  captureURL(href, {crop = 750, fresh = false} = {}) {
+    const height = this.cropHeights.includes(Number(crop)) ? Number(crop) : 750
+    return 'https://image.thum.io/get/noanimate/width/1200/crop/' + height + '/' + (fresh ? 'maxAge/1/' : '') + href
+  }
+
+  get cropHeights() { return [675, 750, 900, 1200] }
+
+  async capture(href, signal, options) {
+    const response = await fetch(this.captureURL(href, options), {
       signal:AbortSignal.any([signal,AbortSignal.timeout(30000)]),
       credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'
     })
@@ -308,11 +332,12 @@ class Plugin extends AppPlugin {
 
   // Selection is always an integer rectangle in *source* pixels. CSS scale,
   // devicePixelRatio and viewport changes never enter the exported image.
-  selection(form, img) {
+  selection(form, img, status) {
     const {aspect, scale} = form.elements
     const stage = form.querySelector('[data-stage]')
     const frame = form.querySelector('[data-frame]')
     const readout = form.querySelector('[data-pixels]')
+    const trim = form.querySelector('[data-trim]')
     const width = img.naturalWidth, height = img.naturalHeight
     const clamp = (n, low, high) => Math.min(high, Math.max(low, Math.round(n)))
     let rect, drag, ratio
@@ -336,11 +361,32 @@ class Plugin extends AppPlugin {
       return {w, h:w / r}
     }
     const ratios = {'16:9':16/9, '4:3':4/3, '1:1':1}
+    const locked = () => !!ratios[aspect.value]
+    // A page screenshot reads from the top: its header and first screen say
+    // what the site is. Vertical crops start there; horizontal ones centre.
     const preset = () => {
       drag = null
       ratio = ratios[aspect.value] || width / height
       const {w,h} = fit(ratio, aspect.value === 'free' ? .75 : 1)
-      set((width - w) / 2, (height - h) / 2, w, h)
+      set((width - w) / 2, aspect.value === 'free' ? (height - h) / 2 : 0, w, h)
+    }
+    // Rectangle from a fixed corner to the pointer, inside the image and, for
+    // a preset, with its exact proportions. Used by drawing and every handle.
+    const span = (ax, ay, px, py) => {
+      const dx = px - ax, dy = py - ay
+      const sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1
+      const maxW = sx > 0 ? width - ax : ax, maxH = sy > 0 ? height - ay : ay
+      let w, h
+      if (locked()) {
+        w = Math.min(Math.max(Math.abs(dx), Math.abs(dy) * ratio), maxW, maxH * ratio)
+        w = Math.max(w, Math.min(8, maxW, maxH * ratio))
+        h = w / ratio
+      } else {
+        w = Math.max(Math.min(Math.abs(dx), maxW), Math.min(8, maxW))
+        h = Math.max(Math.min(Math.abs(dy), maxH), Math.min(8, maxH))
+        ratio = w / h
+      }
+      set(sx > 0 ? ax : ax - w, sy > 0 ? ay : ay - h, w, h)
     }
     aspect.value = 'full'
     aspect.onchange = preset
@@ -361,39 +407,36 @@ class Plugin extends AppPlugin {
       if (e.button !== 0 || drag || aspect.matches(':disabled')) return
       e.preventDefault()
       stage.focus({preventScroll:true})
-      stage.setPointerCapture(e.pointerId)
+      stage.setPointerCapture?.(e.pointerId)
       const p = point(e)
-      const inside = frame.contains(e.target)
-      const mode = e.target.hasAttribute('data-resize') ? 'resize' :
-        inside ? 'move' : ratios[aspect.value] ? 'center' : 'draw'
-      drag = {id:e.pointerId, mode, start:p, from:rect}
-      if (mode === 'center') set(p.x - rect.w/2, p.y - rect.h/2, rect.w, rect.h)
+      const corner = e.target.getAttribute?.('data-resize')
+      const mode = corner ? 'resize' : frame.contains(e.target) && !frame.hidden ? 'move' : 'draw'
+      const {x,y,w,h} = rect
+      // The corner opposite the grabbed one stays where it is.
+      const anchor = corner ? {x:corner.includes('w') ? x + w : x, y:corner.includes('n') ? y + h : y} : p
+      drag = {id:e.pointerId, mode, start:p, from:rect, anchor, moved:false}
     }
     stage.onpointermove = e => {
       if (drag?.id !== e.pointerId || aspect.matches(':disabled')) return
       const p = point(e)
-      const {mode, start, from:{x,y,w,h}} = drag
+      const {mode, start, anchor, from:{x,y,w,h}} = drag
       const dx = p.x - start.x, dy = p.y - start.y
       if (mode === 'move') set(x + dx, y + dy, w, h)
-      else if (mode === 'center') set(p.x - w/2, p.y - h/2, w, h)
-      else if (mode === 'draw') {
-        if (Math.abs(dx) < 2 || Math.abs(dy) < 2) return
-        aspect.value = 'free'
-        ratio = Math.abs(dx / dy)
-        set(Math.min(p.x, start.x), Math.min(p.y, start.y), Math.abs(dx), Math.abs(dy))
-      } else {
-        const newW = clamp(w + dx, Math.min(8,width-x), width - x)
-        const newH = clamp(h + dy, Math.min(8,height-y), height - y)
-        if (aspect.value === 'free') {
-          ratio = newW / newH
-          set(x, y, newW, newH)
-        } else {
-          const side = Math.min(width - x, (height - y) * ratio, Math.abs(dx) > Math.abs(dy) ? newW : newH * ratio)
-          set(x, y, side, side / ratio)
-        }
+      else if (mode === 'resize') span(anchor.x, anchor.y, p.x, p.y)
+      else {
+        if (!drag.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return
+        drag.moved = true
+        if (!locked()) aspect.value = 'free'
+        span(anchor.x, anchor.y, p.x, p.y)
       }
     }
-    stage.onlostpointercapture = stage.onpointercancel = stage.onpointerup = e => {
+    stage.onpointerup = e => {
+      // A click outside a preset frame moves the frame there.
+      if (drag?.id === e.pointerId && drag.mode === 'draw' && !drag.moved && locked())
+        set(drag.start.x - rect.w/2, drag.start.y - rect.h/2, rect.w, rect.h)
+      if (drag?.id === e.pointerId) drag = null
+    }
+    stage.onlostpointercapture = stage.onpointercancel = e => {
       if (drag?.id === e.pointerId) drag = null
     }
     stage.onkeydown = e => {
@@ -401,9 +444,73 @@ class Plugin extends AppPlugin {
       if (!delta || frame.hidden || aspect.matches(':disabled')) return
       e.preventDefault()
       const step = e.shiftKey ? 10 : 1
-      set(rect.x + delta[0] * step, rect.y + delta[1] * step, rect.w, rect.h)
+      const {x,y,w,h} = rect
+      if (!e.altKey) return set(x + delta[0] * step, y + delta[1] * step, w, h)
+      // Alt + arrows resize from the top left corner.
+      if (locked()) {
+        const nw = w + (delta[0] || -delta[1]) * step
+        span(x, y, x + nw, y + nw / ratio)
+      } else span(x, y, x + w + delta[0] * step, y + h + delta[1] * step)
+    }
+    trim.onclick = () => {
+      const from = frame.hidden ? {x:0, y:0, w:width, h:height} : rect
+      const box = this.contentBox(img, from)
+      if (!box) { status.textContent = 'Пустых полей не найдено.'; return }
+      aspect.value = 'free'
+      ratio = box.w / box.h
+      set(box.x, box.y, box.w, box.h)
+      status.textContent = 'Рамка подогнана под содержимое. Проверьте её перед вставкой.'
     }
     return () => rect
+  }
+
+  // Bounding box of everything that differs from the background colour shared
+  // by the corners, in source pixels. Null when there are no margins to cut.
+  contentBox(img, rect) {
+    const {x, y, w, h} = rect
+    const k = Math.min(1, 480 / Math.max(w, h))
+    const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k))
+    const canvas = document.createElement('canvas')
+    let data
+    try {
+      canvas.width = cw
+      canvas.height = ch
+      const ctx = canvas.getContext('2d', {willReadFrequently:true})
+      if (!ctx) return null
+      ctx.drawImage(img, x, y, w, h, 0, 0, cw, ch)
+      data = ctx.getImageData(0, 0, cw, ch).data
+    } catch { return null }
+    finally { canvas.width = canvas.height = 0 }
+    const at = (i, j) => (j * cw + i) * 4
+    const near = (a, b) => Math.abs(data[a] - data[b]) + Math.abs(data[a+1] - data[b+1]) +
+      Math.abs(data[a+2] - data[b+2]) + Math.abs(data[a+3] - data[b+3]) <= 36
+    const corners = [at(0, 0), at(cw - 1, 0), at(0, ch - 1), at(cw - 1, ch - 1)]
+    let bg = corners[0], best = 0
+    for (const c of corners) {
+      const n = corners.filter(o => near(c, o)).length
+      if (n > best) { bg = c; best = n }
+    }
+    if (best < 2) return null
+    // Allow a few stray pixels: scrollbars, antialiasing, JPEG noise.
+    const blank = (i0, i1, j0, j1) => {
+      let busy = 0
+      const limit = Math.max(1, ((i1 - i0 + 1) * (j1 - j0 + 1)) * .004)
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++)
+        if (!near(at(i, j), bg) && ++busy > limit) return false
+      return true
+    }
+    let top = 0, bottom = ch - 1, left = 0, right = cw - 1
+    while (top < bottom && blank(0, cw - 1, top, top)) top++
+    while (bottom > top && blank(0, cw - 1, bottom, bottom)) bottom--
+    while (left < right && blank(left, left, top, bottom)) left++
+    while (right > left && blank(right, right, top, bottom)) right--
+    const box = {x:left, y:top, w:right - left + 1, h:bottom - top + 1}
+    if (box.w * box.h < cw * ch * .02 || box.w * box.h > cw * ch * .97) return null
+    const pad = 8
+    const x0 = Math.max(x, Math.floor(x + box.x / k) - pad), y0 = Math.max(y, Math.floor(y + box.y / k) - pad)
+    const x1 = Math.min(x + w, Math.ceil(x + (box.x + box.w) / k) + pad)
+    const y1 = Math.min(y + h, Math.ceil(y + (box.y + box.h) / k) + pad)
+    return {x:x0, y:y0, w:x1 - x0, h:y1 - y0}
   }
 
   render(canvas, img, rect, preview = false) {
@@ -461,7 +568,12 @@ class Plugin extends AppPlugin {
       [data-webscren] [data-stage]{justify-self:center;position:relative;max-width:100%;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none;line-height:0;border-radius:5px}
       [data-webscren] [data-stage] img{display:block;max-width:100%;max-height:min(33vh,330px);width:auto;height:auto;pointer-events:none}
       [data-webscren] [data-frame]{position:absolute;cursor:move;box-shadow:0 0 0 9999px #0a142890,inset 0 0 0 2px #fff,inset 0 0 0 3px #105aaf}
-      [data-webscren] [data-resize]{position:absolute;bottom:0;right:0;width:18px;height:18px;background:#1967c7;border:2px solid #fff;border-radius:4px;cursor:nwse-resize}
+      [data-webscren] [data-resize]{position:absolute;width:16px;height:16px;background:#1967c7;border:2px solid #fff;border-radius:4px}
+      [data-webscren] [data-resize=nw]{top:0;left:0;cursor:nwse-resize}
+      [data-webscren] [data-resize=ne]{top:0;right:0;cursor:nesw-resize}
+      [data-webscren] [data-resize=sw]{bottom:0;left:0;cursor:nesw-resize}
+      [data-webscren] [data-resize=se]{bottom:0;right:0;cursor:nwse-resize}
+      dialog[data-webscren][data-drop]{outline:3px dashed #1967c7;outline-offset:-6px}
       [data-webscren] [data-result]{text-align:center;line-height:0}
       [data-webscren] [data-result]>*{height:auto;max-width:100%;max-height:55vh;object-fit:contain;vertical-align:middle;border-radius:8px;box-shadow:0 4px 18px #0003}
       [data-webscren] footer{background:Canvas;position:sticky;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid #8885}
@@ -509,11 +621,20 @@ class Plugin extends AppPlugin {
               <div data-remote class="ws-stack">
                 <small>Thum.io получит полный адрес, включая параметры после «?». Используйте только публичные ссылки без личных данных и ключей доступа.</small>
                 <div data-address dir="ltr"></div>
+                <label>Высота снимка (ширина 1200 px)
+                  <select name="crop">
+                    <option value="675">Первый экран, 16:9 · 1200 × 675</option>
+                    <option value="750">Первый экран, 16:10 · 1200 × 750</option>
+                    <option value="900">Больше страницы, 4:3 · 1200 × 900</option>
+                    <option value="1200">Квадрат · 1200 × 1200</option>
+                  </select>
+                </label>
+                <label><input type="checkbox" name="fresh"> Свежий снимок: не брать копию Thum.io старше часа</label>
                 <button type="button" data-load>Передать адрес Thum.io и получить снимок</button>
               </div>
               <div data-local hidden class="ws-stack">
                 <label>PNG или JPEG до 8 МБ<input type="file" name="file" accept="image/png,image/jpeg"></label>
-                <small>Без запроса к Thum.io. После вставки ссылка и изображение будут доступны участникам страницы в Thymer.</small>
+                <small>Без запроса к Thum.io. Можно также вставить изображение из буфера обмена (Ctrl+V) или перетащить файл в это окно. После вставки ссылка и изображение будут доступны участникам страницы в Thymer.</small>
               </div>
             </section>
           </div>
@@ -521,7 +642,7 @@ class Plugin extends AppPlugin {
             <div class="ws-row" style="justify-content:space-between"><strong>Область снимка</strong><output data-pixels></output></div>
             <div tabindex="0" role="group" aria-label="Область снимка. Стрелки сдвигают рамку, Shift ускоряет." data-stage>
               <img alt="Исходный снимок" draggable="false">
-              <div data-frame hidden><span data-resize></span></div>
+              <div data-frame hidden><span data-resize="nw"></span><span data-resize="ne"></span><span data-resize="sw"></span><span data-resize="se"></span></div>
             </div>
             <div class="ws-row">
               <label style="flex:1">Формат
@@ -532,7 +653,8 @@ class Plugin extends AppPlugin {
               </label>
               <label data-scale style="flex:1">Размер рамки<input name="scale" type="range" min="1" max="100" step="1"></label>
             </div>
-            <small>Выделите фрагмент мышью или выберите формат. Двигайте рамку мышью или стрелками, тяните за синий угол. В Thymer попадёт только выбранная область.</small>
+            <button type="button" data-trim>Убрать пустые поля</button>
+            <small>Выделите фрагмент мышью или выберите формат. Двигайте рамку мышью или стрелками, тяните за любой синий угол, Alt + стрелки меняют размер. В Thymer попадёт только выбранная область.</small>
           </section>
         </div>
         <div data-options class="ws-stack" hidden>
@@ -552,7 +674,7 @@ class Plugin extends AppPlugin {
         <button type="button" data-cancel>Отмена</button><button type="submit">Вставить</button>
       </footer>`)
 
-    const {site,caption,shot,source,file,size,remember,hoverOnly} = form.elements
+    const {site,caption,shot,source,file,size,remember,hoverOnly,crop,fresh} = form.elements
     const load = q('[data-load]'), editor = q('[data-editor]'), result = q('[data-result]')
     const preview = q('[data-preview]'), columns = q('.ws-columns'), canvas = q('canvas')
     let request, loaded, busy = false
@@ -584,6 +706,11 @@ class Plugin extends AppPlugin {
       else status.textContent = ''
     }
     size.value = this.size
+    crop.value = String(this.crop)
+    crop.onchange = () => {
+      this.crop = Number(crop.value)
+      try { localStorage.setItem('thymer_capture_crop', crop.value) } catch {}
+    }
     hoverOnly.onchange = size.oninput = () => {
       q('[data-width]').hidden = !hoverOnly.checked
       q('[data-size]').textContent = size.value + ' px'
@@ -614,18 +741,21 @@ class Plugin extends AppPlugin {
         const href = localFile ? null : this.address(site.value, true)
         load.disabled = true
         status.textContent = localFile ? 'Проверяем файл…' : 'Получаем снимок…'
-        const blob = localFile || await this.capture(href, req.signal)
+        const blob = localFile || await this.capture(href, req.signal, {crop:crop.value, fresh:fresh.checked})
         if (!current()) return
         const img = q('img')
         const src = await this.decode(blob, img, current)
         if (!src || !current()) { if (src) URL.revokeObjectURL(src); return }
-        loaded = {img, blob, src, href, rect:this.selection(form, img)}
+        loaded = {img, blob, src, href, rect:this.selection(form, img, status)}
         editor.hidden = q('[data-options]').hidden = false
         dialog.setAttribute('data-ready','')
         dialog.setAttribute('data-wide','')
         size.oninput()
         submit.disabled = false
-        status.textContent = 'Проверьте снимок перед вставкой.'
+        const box = this.contentBox(img, {x:0, y:0, w:img.naturalWidth, h:img.naturalHeight})
+        status.textContent = box && box.w * box.h < img.naturalWidth * img.naturalHeight * .85
+          ? 'По краям снимка есть пустые поля. Их убирает кнопка «Убрать пустые поля».'
+          : 'Проверьте снимок перед вставкой.'
       } catch (e) {
         if (current()) {
           if (localFile) file.value = ''
@@ -635,6 +765,39 @@ class Plugin extends AppPlugin {
     }
     load.onclick = () => { if (shot.checked && source.value === 'remote') receive(null) }
     file.onchange = () => { if (file.files[0] && shot.checked && source.value === 'local') receive(file.files[0]) }
+    // A picture pasted or dropped into the window is a local file: Thum.io is
+    // never asked. Text pastes into the fields keep working as usual.
+    const picked = list => Array.from(list || []).find(f => /^image\/(png|jpeg)$/.test(f.type))
+    const useLocal = picture => {
+      if (busy || q('fieldset').disabled) return
+      if (!picture) { status.textContent = 'Подойдёт изображение PNG или JPEG.'; return }
+      shot.checked = true
+      source.value = 'local'
+      reset()
+      receive(picture)
+    }
+    dialog.addEventListener('paste', e => {
+      const picture = picked(e.clipboardData?.files)
+      if (!picture) return
+      e.preventDefault()
+      e.stopPropagation()
+      useLocal(picture)
+    }, {signal})
+    dialog.addEventListener('dragover', e => {
+      if (!Array.from(e.dataTransfer?.types || []).includes('Files')) return
+      e.preventDefault()
+      dialog.setAttribute('data-drop', '')
+    }, {signal})
+    dialog.addEventListener('dragleave', e => {
+      if (!dialog.contains(e.relatedTarget)) dialog.removeAttribute('data-drop')
+    }, {signal})
+    dialog.addEventListener('drop', e => {
+      if (!e.dataTransfer?.files?.length) return
+      e.preventDefault()
+      e.stopPropagation()
+      dialog.removeAttribute('data-drop')
+      useLocal(picked(e.dataTransfer.files))
+    }, {signal})
     form.onsubmit = async e => {
       e.preventDefault()
       if (busy || (shot.checked && !loaded)) return
