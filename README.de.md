@@ -8,7 +8,7 @@
 
 Community-Übersetzungen der Thymer-Arbeitsbereichsoberfläche. Englisch ist die Standardsprache und dient als Ersatz für fehlende Übersetzungen. Die Sprachauswahl wird auf dem aktuellen Gerät gespeichert.
 
-**Abdeckung**: Die Wörterbücher in Version 1.4.0 decken alle 3.948 Schlüssel des englischen Stands im Repository ab: 3.775 für den Editor und 173 für die Desktop-App. Texte aus späteren Thymer-Updates sind darin nicht enthalten.
+**Abdeckung**: Die Wörterbücher in Version 1.4.1 decken alle 3.948 Schlüssel des englischen Stands im Repository ab: 3.775 für den Editor und 173 für die Desktop-App. Texte aus späteren Thymer-Updates sind darin nicht enthalten. Version 1.4.1 übersetzt maschinell übersetzte Texte in vereinfachtem Chinesisch, Französisch und Bengalisch neu und vereinheitlicht die Terminologie.
 
 ## Über einen Link installieren
 

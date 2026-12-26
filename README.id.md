@@ -8,7 +8,7 @@
 
 Terjemahan komunitas untuk antarmuka ruang kerja Thymer. Bahasa Inggris adalah bahasa default dan digunakan jika terjemahan belum tersedia. Pilihan bahasa disimpan di perangkat yang digunakan.
 
-**Cakupan**: Kamus versi 1.4.0 mencakup semua 3.948 kunci dalam cuplikan katalog bahasa Inggris di repositori: 3.775 untuk editor dan 173 untuk aplikasi desktop. Teks yang ditambahkan pada pembaruan Thymer berikutnya tidak termasuk dalam jumlah ini.
+**Cakupan**: Kamus versi 1.4.1 mencakup semua 3.948 kunci dalam cuplikan katalog bahasa Inggris di repositori: 3.775 untuk editor dan 173 untuk aplikasi desktop. Teks yang ditambahkan pada pembaruan Thymer berikutnya tidak termasuk dalam jumlah ini. Versi 1.4.1 menerjemahkan ulang teks bahasa Tionghoa Sederhana, Prancis, dan Bengali yang sebelumnya berasal dari terjemahan mesin serta menyeragamkan istilahnya.
 
 ## Instal dari URL
 

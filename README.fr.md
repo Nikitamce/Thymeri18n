@@ -8,7 +8,7 @@
 
 Traductions communautaires de l’interface de l’espace de travail Thymer. L’anglais est la langue par défaut et remplace toute traduction manquante. Le choix de langue est enregistré sur l’appareil utilisé.
 
-**Couverture**: Les dictionnaires de la version 1.4.0 couvrent les 3 948 clés du catalogue anglais de ce dépôt : 3 775 pour l’éditeur et 173 pour l’application de bureau. Les textes ajoutés par de futures mises à jour de Thymer ne sont pas inclus dans ce total.
+**Couverture**: Les dictionnaires de la version 1.4.1 couvrent les 3 948 clés du catalogue anglais de ce dépôt : 3 775 pour l’éditeur et 173 pour l’application de bureau. Les textes ajoutés par de futures mises à jour de Thymer ne sont pas inclus dans ce total. La version 1.4.1 retraduit les textes en chinois simplifié, en français et en bengali issus de la traduction automatique et harmonise leur terminologie.
 
 ## Installation depuis un lien
 

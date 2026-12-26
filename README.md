@@ -8,7 +8,7 @@
 
 Community translations for the Thymer workspace interface. English is the default language and the fallback for any missing translation. The plugin keeps the selected language on the current device.
 
-> Version 1.4.0 includes all 3,948 keys in the repository’s English snapshot (3,775 editor and 173 desktop) in all 13 language dictionaries, including English. This is catalog coverage, not a guarantee that every string in a newer Thymer release is covered.
+> Version 1.4.1 includes all 3,948 keys in the repository’s English snapshot (3,775 editor and 173 desktop) in all 13 language dictionaries, including English. This is catalog coverage, not a guarantee that every string in a newer Thymer release is covered. Version 1.4.1 retranslates strings in Simplified Chinese, French and Bengali that had been machine-translated, and makes their terminology consistent.
 
 ## Install from a link
 

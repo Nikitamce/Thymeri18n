@@ -8,7 +8,7 @@
 
 Traduções comunitárias da interface do espaço de trabalho Thymer. O inglês é o idioma padrão e é usado quando falta uma tradução. A escolha do idioma fica salva no dispositivo atual.
 
-**Cobertura**: Os dicionários da versão 1.4.0 incluem todas as 3.948 chaves do catálogo em inglês do repositório: 3.775 do editor e 173 do aplicativo para desktop. Textos de atualizações futuras do Thymer não entram nessa contagem.
+**Cobertura**: Os dicionários da versão 1.4.1 incluem todas as 3.948 chaves do catálogo em inglês do repositório: 3.775 do editor e 173 do aplicativo para desktop. Textos de atualizações futuras do Thymer não entram nessa contagem. A versão 1.4.1 retraduz os textos em chinês simplificado, francês e bengali que vinham de tradução automática e padroniza a terminologia.
 
 ## Instalar por link
 

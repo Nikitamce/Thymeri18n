@@ -8,7 +8,7 @@
 
 Traducciones comunitarias de la interfaz del espacio de trabajo de Thymer. El inglés es el idioma predeterminado y se usa como alternativa cuando falta una traducción. El idioma elegido se guarda en el dispositivo actual.
 
-**Cobertura**: Los diccionarios de la versión 1.4.0 incluyen las 3.948 claves del catálogo inglés del repositorio: 3.775 del editor y 173 de la aplicación de escritorio. Los textos de futuras actualizaciones de Thymer no se incluyen en este recuento.
+**Cobertura**: Los diccionarios de la versión 1.4.1 incluyen las 3.948 claves del catálogo inglés del repositorio: 3.775 del editor y 173 de la aplicación de escritorio. Los textos de futuras actualizaciones de Thymer no se incluyen en este recuento. La versión 1.4.1 vuelve a traducir los textos en chino simplificado, francés y bengalí que procedían de traducción automática y unifica su terminología.
 
 ## Instalar desde un enlace
 
